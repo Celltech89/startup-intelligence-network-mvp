@@ -1,178 +1,670 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Startup Intelligence Network — MVP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup Intelligence Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#101b2b;--teal:#167d78;--mint:#dff4ef;--paper:#f5f7f8;--ink:#17212b;--muted:#667482;--line:#dce3e8;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:.2px}.brand span{color:#78d3c5}header small{color:#d0d8e0}
-main{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #17212b08}
-h1,h2,h3{margin:0 0 12px}h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}
-p{margin:6px 0 12px;color:var(--muted)}label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5dc;border-radius:9px;background:white;color:var(--ink);font:inherit}
-textarea{min-height:76px;resize:vertical}button{border:0;border-radius:9px;padding:11px 15px;background:var(--teal);color:#fff;font-weight:700;font:inherit;cursor:pointer}
-button.secondary{background:#e8eef1;color:var(--navy)}button.danger{background:#a43b3b}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.muted{color:var(--muted)}.hidden{display:none!important}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:#e8eef1;color:var(--navy)}.tabs button.active{background:var(--teal);color:white}
-.item{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--mint);color:#145b55;font-size:12px;font-weight:700}
-.notice{padding:12px;border-radius:10px;background:#fff6df;color:#654b13;margin:12px 0}.ok{background:#e6f5ee;color:#175c3d}.err{background:#fdecec;color:#8a2626}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:700px){.row,.grid,.two{grid-template-columns:1fr}header{padding:18px}.panel{padding:14px}main{margin:14px auto}}
+:root{--navy:#101b2b;--teal:#167d78;--paper:#f4f7f8;--ink:#17212b;--muted:#667482;--line:#dce3e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui}
+header{background:var(--navy);color:white;padding:20px max(16px,calc((100% - 1160px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}header span{color:#78d3c5}
+main{max-width:1160px;margin:22px auto;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #17212b08}
+h1,h2,h3{margin:0 0 10px}h1{font-size:23px}h2{font-size:18px}h3{font-size:15px}
+p,.muted{color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5dc;border-radius:8px;font:inherit;background:white}
+textarea{min-height:70px}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--teal);color:white;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eef1;color:var(--navy)}
+button.danger{background:#a43b3b}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.tabs button{background:#e8eef1;color:var(--navy)}
+.tabs button.active{background:var(--teal);color:white}
+.item{border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0}
+.tag{display:inline-block;background:#dff4ef;color:#145b55;padding:3px 8px;border-radius:20px;font-size:12px}
+.notice{padding:11px;background:#fff4d9;color:#654b13;border-radius:8px;margin:10px 0}
+.ok{background:#e6f5ee;color:#175c3d}.err{background:#fdecec;color:#8a2626}
+.hidden{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.small{font-size:12px}a{color:#126c67}
+@media(max-width:700px){.row,.grid{grid-template-columns:1fr}header{padding:16px}main{margin:12px auto}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">STARTUP <span>INTELLIGENCE</span> NETWORK</div><small>Build with proof. Invest with clarity.</small></div><div id="sessionLabel">Demo MVP · accesso non effettuato</div></header>
+<header>
+<div><b>STARTUP <span>INTELLIGENCE</span> NETWORK</b><br><small>Build with proof. Invest with clarity.</small></div>
+<div id="sessionLabel">Accesso non effettuato</div>
+</header>
+
 <main>
 <div id="message" class="notice hidden"></div>
-<section id="authPanel" class="panel">
-<h1>Accedi alla piattaforma</h1><p>Versione MVP di collaudo. Usa un indirizzo email reale per verificare la registrazione.</p>
+
+<section id="auth" class="panel">
+<h1>Accedi a SIN</h1>
+<p>Area di lavoro per startup, investitori e operatori dell'innovazione.</p>
 <div class="row">
-<div><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="nome@azienda.it"></div>
-<div><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Almeno 8 caratteri"></div>
+<div><label>Email</label><input id="email" type="email" autocomplete="email"></div>
+<div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
 </div>
-<div class="actions"><button id="signupBtn">Crea account</button><button id="loginBtn" class="secondary">Accedi</button></div>
-<p class="small">Se la conferma email è attiva, dopo la registrazione controlla la posta e conferma l'indirizzo prima di accedere.</p>
+<div class="actions">
+<button id="signup">Crea account</button>
+<button id="login" class="secondary">Accedi</button>
+</div>
+<p class="small">Se la conferma email è attiva, verifica la casella di posta prima di accedere.</p>
 </section>
 
-<section id="appPanel" class="hidden">
+<section id="app" class="hidden">
 <div class="panel">
-<div class="row"><div><h1 id="welcome">Area riservata</h1><p id="userEmail"></p></div><div class="actions" style="justify-content:flex-end;align-content:start"><button id="logoutBtn" class="secondary">Esci</button></div></div>
-<div class="tabs">
-<button class="active" data-tab="home">Panoramica</button><button data-tab="startup">Startup Passport</button><button data-tab="history">Historical Intelligence</button><button data-tab="metrics">KPI & milestone</button><button data-tab="docs">Documenti</button><button data-tab="investor">Investor Desk</button>
-</div>
-<div id="workspaceBox" class="item">
-<h3>Il tuo spazio di lavoro</h3><div id="workspaceList" class="muted">Caricamento…</div>
 <div class="row">
-<div><label>Nome organizzazione</label><input id="workspaceName" placeholder="Es. EcoGrid AI"></div>
-<div><label>Tipo account</label><select id="workspaceType"><option value="startup">Startup</option><option value="investor">Investitore / fondo</option><option value="accelerator">Acceleratore</option><option value="advisor">Advisor</option></select></div>
-</div><button id="createWorkspaceBtn">Crea spazio di lavoro</button>
+<div><h1>Workspace SIN</h1><p id="userEmail"></p></div>
+<div class="actions"><button id="logout" class="secondary">Esci</button></div>
 </div>
-<div id="tab-home" class="tabContent">
+<div class="row">
+<div><label>Spazio di lavoro</label><select id="workspaceSelect"></select></div>
+<div>
+<label>Nuova organizzazione</label>
+<div class="row">
+<input id="workspaceName" placeholder="Nome organizzazione">
+<select id="workspaceType">
+<option value="startup">Startup</option>
+<option value="investor">Fondo / investitore</option>
+<option value="accelerator">Acceleratore</option>
+<option value="advisor">Advisor</option>
+</select>
+</div>
+<button id="createWorkspace">Crea workspace</button>
+</div>
+</div>
+
+<div class="tabs" id="tabs">
+<button data-tab="home" class="active">Panoramica</button>
+<button data-tab="startup">Startup Passport</button>
+<button data-tab="history">Historical Intelligence</button>
+<button data-tab="metrics">KPI & milestone</button>
+<button data-tab="docs">Documenti</button>
+<button data-tab="investor">Investor Desk</button>
+<button data-tab="crowdfunding">Crowdfunding Intelligence</button>
+<button data-tab="personal">Personal Investor</button>
+</div>
+
+<section id="tab-home" class="tab">
+<h2>La rete dell'innovazione</h2>
 <div class="grid">
-<div class="item"><span class="tag">Passport</span><h3>Profilo aziendale</h3><p>Identità, settore, fase e modello di business.</p></div>
-<div class="item"><span class="tag">Evidence</span><h3>Documenti e prove</h3><p>Caricamento privato e tracciamento delle evidenze.</p></div>
-<div class="item"><span class="tag">Historical</span><h3>Punti di svolta</h3><p>Accelerazione, perdita, liquidità, stagnazione e recupero.</p></div>
+<div class="item"><h3>Founder Desk</h3><p>Profilo startup, KPI, milestone e documenti privati.</p></div>
+<div class="item"><h3>Investor Desk</h3><p>Profilo fondo, mandato e valutazione delle opportunità.</p></div>
+<div class="item"><h3>Intelligence</h3><p>Campagne crowdfunding, storico e confronto dei dati.</p></div>
 </div>
-<div class="panel"><h2>Stato del collaudo</h2><p>Le informazioni inserite qui sono dati reali del tuo account. Non caricare documenti riservati di clienti o terzi nella fase di prova.</p><div id="homeStatus" class="muted">Seleziona o crea uno spazio di lavoro per iniziare.</div></div>
+<div id="homeStatus" class="notice">Seleziona o crea uno spazio di lavoro.</div>
+</section>
+
+<section id="tab-startup" class="tab hidden">
+<div class="row">
+<div class="panel">
+<h2>Startup Passport</h2>
+<label>Nome startup</label><input id="sName">
+<label>Ragione sociale</label><input id="sLegal">
+<label>Sito web</label><input id="sWeb">
+<div class="row">
+<div><label>Settore</label><input id="sSector"></div>
+<div>
+<label>Fase</label>
+<select id="sStage">
+<option>idea</option><option>pre_seed</option><option>seed</option><option>series_a</option><option>series_b</option><option>growth</option><option>mature</option>
+</select>
 </div>
-<div id="tab-startup" class="tabContent hidden">
-<div class="two"><div class="panel"><h2>Crea / aggiorna Startup Passport</h2>
-<label>Nome startup</label><input id="startupName" placeholder="Nome commerciale">
-<label>Ragione sociale</label><input id="legalName" placeholder="Facoltativo">
-<label>Sito web</label><input id="website" placeholder="https://">
-<div class="row"><div><label>Settore</label><input id="sector" placeholder="ClimateTech, SaaS…"></div><div><label>Fase</label><select id="stage"><option value="idea">Idea</option><option value="pre_seed">Pre-seed</option><option value="seed">Seed</option><option value="series_a">Series A</option><option value="series_b">Series B</option><option value="growth">Growth</option><option value="mature">Mature</option></select></div></div>
-<label>Descrizione</label><textarea id="description" placeholder="Problema, soluzione, mercato e vantaggio competitivo"></textarea>
-<button id="saveStartupBtn">Salva Startup Passport</button></div>
-<div class="panel"><h2>Startup selezionata</h2><div id="startupInfo" class="muted">Nessuna startup selezionata.</div><div id="startupList"></div></div></div>
 </div>
-<div id="tab-history" class="tabContent hidden">
-<div class="two"><div class="panel"><h2>Registra un evento storico</h2>
-<label>Tipo evento</label><select id="eventType"><option value="scaling_acceleration">Accelerazione / scalabilità</option><option value="financial_deterioration">Deterioramento finanziario / perdita</option><option value="liquidity_risk">Rischio liquidità</option><option value="burn_rate_increase">Aumento burn rate</option><option value="stagnation">Stagnazione</option><option value="recovery">Recupero / rilancio</option><option value="funding">Nuovo finanziamento</option><option value="market_expansion">Espansione mercato</option><option value="product_pivot">Pivot prodotto</option><option value="team_change">Cambio team</option><option value="other">Altro</option></select>
-<label>Titolo evento</label><input id="eventTitle" placeholder="Es. Primo mese con EBITDA positivo">
-<label>Data evento</label><input id="eventDate" type="date">
-<label>Descrizione e indicatori osservati</label><textarea id="eventDescription"></textarea>
-<label>Fattore dichiarato dalla startup</label><textarea id="eventDriver" placeholder="Cosa ritiene abbia determinato il cambiamento?"></textarea>
-<label>Attendibilità</label><select id="eventEvidence"><option value="declared">Dichiarato dalla startup</option></select><p class="small muted">In questa versione gli eventi restano dichiarazioni: non è ancora attiva la verifica documentale automatica o umana.</p>
-<button id="saveEventBtn">Aggiungi alla timeline</button></div>
-<div class="panel"><h2>Timeline cronologica</h2><div id="eventList" class="muted">Seleziona una startup.</div></div></div>
+<label>Descrizione</label><textarea id="sDesc"></textarea>
+<button id="saveStartup">Salva profilo</button>
 </div>
-<div id="tab-metrics" class="tabContent hidden">
-<div class="two"><div class="panel"><h2>Registra un KPI</h2>
-<label>Indicatore</label><select id="metricKey"><option value="revenue">Ricavi</option><option value="customers">Clienti</option><option value="gross_margin">Margine lordo</option><option value="cac">CAC</option><option value="burn_rate">Burn rate</option><option value="runway">Runway</option><option value="retention">Retention</option><option value="mrr">MRR</option><option value="other">Altro</option></select>
-<label>Valore numerico</label><input id="metricValue" type="number" step="any">
-<label>Unità (€, %, mesi, clienti…)</label><input id="metricUnit" placeholder="€">
-<label>Periodo di riferimento</label><input id="metricPeriod" type="date">
-<button id="saveMetricBtn">Salva KPI</button>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h2>Nuova milestone</h2><label>Titolo</label><input id="milestoneTitle" placeholder="Es. Lancio versione 1.0"><label>Data obiettivo</label><input id="milestoneDate" type="date"><button id="saveMilestoneBtn">Aggiungi milestone</button></div>
-<div class="panel"><h2>KPI registrati</h2><div id="metricList"></div><h2 style="margin-top:20px">Milestone</h2><div id="milestoneList"></div></div></div>
+<div class="panel"><h2>Profilo selezionato</h2><div id="startupInfo">Nessun profilo caricato.</div></div>
 </div>
-<div id="tab-docs" class="tabContent hidden">
-<div class="two"><div class="panel"><h2>Carica documento</h2><p>Bucket privato. Il file è accessibile solo ai membri autorizzati e secondo le condivisioni configurate.</p>
-<label>Tipo documento</label><select id="docType"><option value="pitch_deck">Pitch deck</option><option value="financials">Bilanci / dati finanziari</option><option value="kpi_report">Report KPI</option><option value="corporate">Documenti societari</option><option value="other">Altro</option></select>
-<label>File (max 25 MB; PDF, Office, CSV, PNG, JPG)</label><input id="docFile" type="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.png,.jpg,.jpeg">
-<button id="uploadBtn">Carica in area privata</button></div><div class="panel"><h2>Documenti caricati</h2><div id="docList"></div></div></div>
+</section>
+
+<section id="tab-history" class="tab hidden">
+<div class="row">
+<div class="panel">
+<h2>Nuovo evento storico</h2>
+<label>Tipo</label>
+<select id="evType">
+<option value="scaling_acceleration">Accelerazione</option>
+<option value="financial_deterioration">Deterioramento finanziario</option>
+<option value="liquidity_risk">Rischio liquidità</option>
+<option value="burn_rate_increase">Aumento burn rate</option>
+<option value="stagnation">Stagnazione</option>
+<option value="recovery">Recupero</option>
+<option value="funding">Finanziamento</option>
+<option value="market_expansion">Espansione</option>
+<option value="product_pivot">Pivot prodotto</option>
+<option value="other">Altro</option>
+</select>
+<label>Titolo</label><input id="evTitle">
+<label>Data</label><input id="evDate" type="date">
+<label>Descrizione</label><textarea id="evDesc"></textarea>
+<label>Fattore dichiarato</label><textarea id="evDriver"></textarea>
+<button id="saveEvent">Registra evento</button>
 </div>
-<div id="tab-investor" class="tabContent hidden">
-<div class="two"><div class="panel"><h2>Profilo investitore</h2><label>Nome fondo / investitore</label><input id="investorName"><label>Tipologia</label><select id="investorType"><option value="fund">Fondo VC</option><option value="angel">Business angel</option><option value="corporate">Corporate venture</option><option value="family_office">Family office</option><option value="accelerator">Acceleratore</option></select><label>Sito</label><input id="investorWebsite"><button id="saveInvestorBtn">Salva profilo investitore</button>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Mandato di investimento</h3><label>Settore</label><input id="mandateSector" placeholder="Es. SaaS, ClimateTech"><label>Fase</label><input id="mandateStage" placeholder="Pre-seed, Seed…"><div class="row"><div><label>Ticket minimo (€)</label><input id="minTicket" type="number"></div><div><label>Ticket massimo (€)</label><input id="maxTicket" type="number"></div></div><button id="saveMandateBtn">Salva mandato</button></div>
-<div class="panel"><h2>Condivisione dati con un fondo</h2><p>La startup può concedere accesso a un fondo solo se conosce l'ID del suo spazio investitore. In questa versione non esiste ancora una directory pubblica dei fondi.</p><label>ID spazio investitore</label><input id="grantInvestorId" placeholder="UUID dello spazio investitore"><label>Ambito autorizzazione</label><select id="grantScope"><option value="profile">Solo profilo</option><option value="metrics">Profilo e KPI / storico</option><option value="documents" disabled>Documenti selezionati (non ancora disponibile)</option><option value="full">Accesso completo</option></select><button id="grantBtn">Concedi accesso</button><div id="grantList"></div></div></div>
+<div class="panel"><h2>Timeline</h2><div id="eventList"></div></div>
+</div>
+</section>
+
+<section id="tab-metrics" class="tab hidden">
+<div class="row">
+<div class="panel">
+<h2>Registra KPI</h2>
+<label>Indicatore</label>
+<select id="mKey">
+<option value="revenue">Ricavi</option><option value="mrr">MRR</option><option value="customers">Clienti</option><option value="gross_margin">Margine lordo</option><option value="cac">CAC</option><option value="burn_rate">Burn rate</option><option value="runway">Runway</option><option value="retention">Retention</option>
+</select>
+<label>Valore</label><input id="mValue" type="number" step="any">
+<label>Unità</label><input id="mUnit" placeholder="€, %, mesi">
+<label>Periodo</label><input id="mDate" type="date">
+<button id="saveMetric">Salva KPI</button>
+<hr>
+<h3>Milestone</h3>
+<label>Titolo</label><input id="msTitle">
+<label>Data obiettivo</label><input id="msDate" type="date">
+<button id="saveMilestone">Aggiungi milestone</button>
+</div>
+<div class="panel">
+<h2>KPI</h2><div id="metricList"></div>
+<h2>Milestone</h2><div id="milestoneList"></div>
 </div>
 </div>
 </section>
-<p class="small muted">MVP di prova — non è un servizio finanziario, non certifica bilanci o dichiarazioni e non produce raccomandazioni d'investimento. Le interpretazioni AI non sono ancora attive.</p>
+
+<section id="tab-docs" class="tab hidden">
+<div class="row">
+<div class="panel">
+<h2>Documenti privati</h2>
+<label>Categoria</label>
+<select id="docType">
+<option value="pitch_deck">Pitch deck</option><option value="financials">Bilanci / finanza</option><option value="kpi_report">Report KPI</option><option value="corporate">Documenti societari</option><option value="other">Altro</option>
+</select>
+<label>File max 25 MB</label>
+<input id="docFile" type="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.png,.jpg,.jpeg">
+<button id="uploadDoc">Carica documento</button>
+</div>
+<div class="panel"><h2>Archivio</h2><div id="docList"></div></div>
+</div>
+</section>
+
+<section id="tab-investor" class="tab hidden">
+<div class="row">
+<div class="panel">
+<h2>Profilo investitore</h2>
+<label>Nome fondo</label><input id="iName">
+<label>Tipologia</label>
+<select id="iType">
+<option value="fund">Fondo VC</option><option value="angel">Business angel</option><option value="corporate">Corporate venture</option><option value="family_office">Family office</option><option value="accelerator">Acceleratore</option>
+</select>
+<label>Sito</label><input id="iWeb">
+<button id="saveInvestor">Salva profilo</button>
+<hr>
+<h3>Mandato</h3>
+<label>Settore</label><input id="iSector">
+<label>Fase</label><input id="iStage">
+<div class="row">
+<div><label>Ticket minimo</label><input id="iMin" type="number"></div>
+<div><label>Ticket massimo</label><input id="iMax" type="number"></div>
+</div>
+<button id="saveMandate">Salva mandato</button>
+</div>
+<div class="panel">
+<h2>Directory investitori</h2>
+<p>Il profilo e il mandato sono riservati all'organizzazione. La directory pubblica richiede una funzione separata di pubblicazione e consenso.</p>
+<div id="investorInfo"></div>
+</div>
+</div>
+</section>
+
+<section id="tab-crowdfunding" class="tab hidden">
+<div class="panel">
+<h2>Crowdfunding Intelligence</h2>
+<p>Inserisci una campagna di equity crowdfunding. I dati sono dichiarati dall'utente finché non vengono verificati sulle fonti e sui documenti.</p>
+<div class="row">
+<div><label>Portale</label><select id="cfPlatform"><option>Opstart</option><option>Mamacrowd</option><option>BacktoWork</option><option>Concrete Investing</option><option>Altro</option></select></div>
+<div><label>Nome campagna</label><input id="cfTitle"></div>
+</div>
+<label>URL campagna</label><input id="cfUrl" type="url">
+<div class="row">
+<div><label>Società</label><input id="cfCompany"></div>
+<div><label>Sito società</label><input id="cfWebsite"></div>
+<div><label>Settore</label><input id="cfSector"></div>
+<div><label>Fase</label><select id="cfStage"><option>idea</option><option>pre_seed</option><option>seed</option><option>series_a</option><option>growth</option><option>other</option></select></div>
+<div><label>Obiettivo raccolta (€)</label><input id="cfTarget" type="number" min="0"></div>
+<div><label>Raccolto (€)</label><input id="cfRaised" type="number" min="0"></div>
+<div><label>Valutazione pre-money (€)</label><input id="cfValuation" type="number" min="0"></div>
+<div><label>Ticket minimo (€)</label><input id="cfTicket" type="number" min="0"></div>
+</div>
+<label>Stato</label>
+<select id="cfStatus"><option value="under_review">In valutazione</option><option value="live">Attiva</option><option value="funded">Finanziata</option><option value="closed">Chiusa</option><option value="unknown">Non verificato</option></select>
+<h3>Documenti disponibili</h3>
+<div class="grid">
+<label><input id="cfKiis" type="checkbox" style="width:auto"> KIIS</label>
+<label><input id="cfPitch" type="checkbox" style="width:auto"> Pitch deck</label>
+<label><input id="cfPlan" type="checkbox" style="width:auto"> Business plan</label>
+<label><input id="cfFinancial" type="checkbox" style="width:auto"> Bilanci</label>
+<label><input id="cfCap" type="checkbox" style="width:auto"> Cap table</label>
+<label><input id="cfKpi" type="checkbox" style="width:auto"> KPI</label>
+</div>
+<label>Note / criticità</label><textarea id="cfNotes"></textarea>
+<button id="saveCampaign">Salva campagna e calcola copertura</button>
+</div>
+<div class="panel"><h2>Campagne salvate</h2><div id="campaignList"></div></div>
+</section>
+
+<section id="tab-personal" class="tab hidden">
+<div class="panel">
+<h2>Personal Investor — portafoglio privato</h2>
+<p>Questa sezione è personale. Non inserire dati riservati di terzi senza autorizzazione.</p>
+<div class="row">
+<div><label>Nome investimento</label><input id="pName"></div>
+<div><label>Canale</label><select id="pChannel"><option value="equity_crowdfunding">Equity crowdfunding</option><option value="direct_equity">Investimento diretto</option><option value="convertible">Convertibile</option><option value="other">Altro</option></select></div>
+<div><label>Importo investito (€)</label><input id="pAmount" type="number" min="0" step="0.01"></div>
+<div><label>Valore attuale stimato (€)</label><input id="pValue" type="number" min="0" step="0.01"></div>
+<div><label>Data</label><input id="pDate" type="date"></div>
+<div><label>Stato</label><select id="pStatus"><option value="watchlist">Da monitorare</option><option value="planned">Pianificato</option><option value="active">Attivo</option><option value="exited">Uscito</option><option value="written_off">Azzerato</option></select></div>
+</div>
+<label>Note private</label><textarea id="pNotes"></textarea>
+<button id="savePosition">Aggiungi investimento</button>
+</div>
+<div class="panel">
+<h2>Riepilogo portafoglio</h2>
+<div class="grid">
+<div class="item">Capitale investito<h2 id="pInvested">€0</h2></div>
+<div class="item">Valore stimato<h2 id="pCurrent">€0</h2></div>
+<div class="item">Differenza<h2 id="pDiff">€0</h2></div>
+</div>
+<div id="positionList"></div>
+</div>
+<div class="panel">
+<h2>Simulatore scenari</h2>
+<div class="row">
+<div><label>Prudente (x)</label><input id="pLow" type="number" value=".5" min="0" step=".1"></div>
+<div><label>Centrale (x)</label><input id="pMid" type="number" value="1.3" min="0" step=".1"></div>
+<div><label>Positivo (x)</label><input id="pHigh" type="number" value="2" min="0" step=".1"></div>
+</div>
+<button id="runScenario" class="secondary">Calcola scenari</button>
+<div id="scenarioResults"></div>
+</div>
+</section>
+</div>
+</section>
+
+<p class="small muted">MVP: non certifica bilanci, non sostituisce la due diligence professionale e non costituisce consulenza finanziaria. Le informazioni inserite devono essere verificate. Non caricare documenti di terzi senza autorizzazione e base giuridica adeguata.</p>
 </main>
+
 <script>
-const SUPABASE_URL = "https://dtgtpflpnvtslcopfxvb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_6cjQHAl-rnxJjzAHs5ziQQ_rzh0E_l1";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let user=null, workspaces=[], currentWorkspace=null, currentStartup=null;
-const $ = id => document.getElementById(id);
-function msg(t,kind=""){const el=$("message");el.textContent=t;el.className="notice "+kind;el.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function selectedWorkspace(){return currentWorkspace?.id}
-async function authRefresh(){
- const {data:{session}}=await db.auth.getSession(); user=session?.user||null;
- $("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);
- $("sessionLabel").textContent=user?user.email:"Demo MVP · accesso non effettuato";
- if(user){$("userEmail").textContent=user.email||"";await loadWorkspaces();}
+const SUPABASE_URL="https://dtgtpflpnvtslcopfxvb.supabase.co";
+const SUPABASE_KEY="sb_publishable_6cjQHAl-rnxJjzAHs5ziQQ_rzh0E_l1";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+let user=null,workspaces=[],ws=null,startup=null,positions=[];
+
+function notice(t,k=""){
+const e=$("message");e.textContent=t;e.className="notice "+k;e.classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
 }
-$("signupBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<8)return msg("Inserisci email e password di almeno 8 caratteri.","err");const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:email.split("@")[0]}}});if(error)return msg(error.message,"err");msg(data.session?"Account creato. Sei entrato.":"Account creato: controlla la posta e conferma l'indirizzo email, poi accedi.","ok");await authRefresh();};
-$("loginBtn").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)return msg(error.message,"err");msg("Accesso effettuato.","ok");await authRefresh();};
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();user=null;currentWorkspace=null;currentStartup=null;await authRefresh();};
-async function loadWorkspaces(){
- const {data,error}=await db.from("workspace_members").select("workspace_id,role,workspaces(id,name,workspace_type)").eq("user_id",user.id);
- if(error){msg(error.message,"err");return;}
- workspaces=(data||[]).map(x=>({...x.workspaces,role:x.role})).filter(Boolean);
- $("workspaceList").innerHTML=workspaces.length?workspaces.map(w=>`<button class="secondary" style="margin:4px" onclick="chooseWorkspace('${w.id}')">${esc(w.name)} · ${esc(w.workspace_type)}</button>`).join(""):"Nessuno spazio ancora. Creane uno qui sotto.";
- if(currentWorkspace&&!workspaces.some(w=>w.id===currentWorkspace.id)){currentWorkspace=null;currentStartup=null;}
- if(!currentWorkspace&&workspaces.length)chooseWorkspace(workspaces[0].id);
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-window.chooseWorkspace=async id=>{currentWorkspace=workspaces.find(w=>w.id===id);currentStartup=null;await loadStartup();$("homeStatus").textContent=`Spazio attivo: ${currentWorkspace.name} (${currentWorkspace.workspace_type}).`;msg("Spazio di lavoro selezionato.","ok");};
-$("createWorkspaceBtn").onclick=async()=>{const name=$("workspaceName").value.trim(),type=$("workspaceType").value;if(!name)return msg("Inserisci il nome dell'organizzazione.","err");const {data,error}=await db.from("workspaces").insert({name,workspace_type:type,created_by:user.id}).select().single();if(error)return msg(error.message,"err");await loadWorkspaces();await chooseWorkspace(data.id);$("workspaceName").value="";msg("Spazio creato. Ora puoi creare il profilo startup o investitore.","ok");};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabContent").forEach(x=>x.classList.add("hidden"));$("tab-"+b.dataset.tab).classList.remove("hidden");refreshTab(b.dataset.tab);});
-async function loadStartup(){
- if(!currentWorkspace)return;
- if(currentWorkspace.workspace_type==="startup"){
-  const {data,error}=await db.from("startups").select("*").eq("workspace_id",currentWorkspace.id).maybeSingle();
-  if(error){msg(error.message,"err");return;}currentStartup=data||null;
- }else{currentStartup=null;}
- renderStartup();
+const euro=n=>Number(n||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+function needWs(){
+if(!ws){notice("Crea o seleziona prima uno spazio di lavoro.","err");return false;}
+return true;
 }
-function renderStartup(){
- $("startupInfo").innerHTML=currentStartup?`<b>${esc(currentStartup.display_name)}</b><br>${esc(currentStartup.sector||"Settore non indicato")} · ${esc(currentStartup.stage)}<br><span class="muted">${esc(currentStartup.description||"")}</span>`:"Nessun profilo startup in questo spazio.";
- $("startupList").innerHTML=currentStartup?`<div class="item"><span class="tag">${esc(currentStartup.profile_status)}</span><p>ID: ${esc(currentStartup.id)}</p></div>`:"";
+function needStartup(){
+if(!startup){notice("Crea prima lo Startup Passport in uno spazio Startup.","err");return false;}
+return true;
 }
-$("saveStartupBtn").onclick=async()=>{
- if(!currentWorkspace||currentWorkspace.workspace_type!=="startup")return msg("Seleziona uno spazio di tipo Startup.","err");
- const payload={workspace_id:currentWorkspace.id,display_name:$("startupName").value.trim(),legal_name:$("legalName").value.trim()||null,website:$("website").value.trim()||null,sector:$("sector").value.trim()||null,stage:$("stage").value,description:$("description").value.trim()||null};
- if(!payload.display_name)return msg("Inserisci il nome startup.","err");
- let q=currentStartup?db.from("startups").update(payload).eq("id",currentStartup.id):db.from("startups").insert(payload);
- const {error}=await q;if(error)return msg(error.message,"err");await loadStartup();msg("Startup Passport salvato.","ok");
+
+$("signup").onclick=async()=>{
+let email=$("email").value.trim(),password=$("password").value;
+if(!email||password.length<8)return notice("Inserisci email e password di almeno 8 caratteri.","err");
+let {data,error}=await db.auth.signUp({email,password});
+if(error)return notice(error.message,"err");
+notice(data.session?"Account creato.":"Account creato: controlla la posta e conferma l'indirizzo.","ok");
+await refreshAuth();
 };
-async function refreshTab(tab){
- if(!currentWorkspace)return;
- if(tab==="history")await loadEvents();if(tab==="metrics")await loadMetrics();if(tab==="docs")await loadDocs();if(tab==="investor")await loadInvestor();
+
+$("login").onclick=async()=>{
+let {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+if(error)return notice(error.message,"err");
+await refreshAuth();notice("Accesso effettuato.","ok");
+};
+
+$("logout").onclick=async()=>{
+await db.auth.signOut();user=null;ws=null;startup=null;await refreshAuth();
+};
+
+async function refreshAuth(){
+let {data}=await db.auth.getSession();
+user=data.session?.user||null;
+$("auth").classList.toggle("hidden",!!user);
+$("app").classList.toggle("hidden",!user);
+$("sessionLabel").textContent=user?user.email:"Accesso non effettuato";
+if(user){$("userEmail").textContent=user.email;await loadWorkspaces();}
 }
-async function requireStartup(){if(!currentStartup){msg("Prima seleziona uno spazio Startup e crea il suo Startup Passport.","err");return false;}return true;}
-async function loadEvents(){if(!await requireStartup())return;const {data,error}=await db.from("historical_events").select("*").eq("startup_id",currentStartup.id).order("occurred_on",{ascending:false});if(error)return msg(error.message,"err");$("eventList").innerHTML=(data||[]).map(e=>`<div class="item"><span class="tag">${esc(e.evidence_status)}</span> <b>${esc(e.title)}</b><div class="small muted">${esc(e.occurred_on)} · ${esc(e.event_type)}</div><p>${esc(e.description||"")}</p>${e.declared_driver?`<p><b>Fattore dichiarato:</b> ${esc(e.declared_driver)}</p>`:""}</div>`).join("")||"Nessun evento registrato.";
+
+async function loadWorkspaces(){
+let {data,error}=await db.from("workspace_members").select("workspace_id,role,workspaces(id,name,workspace_type)").eq("user_id",user.id);
+if(error)return notice(error.message,"err");
+workspaces=(data||[]).map(x=>({...x.workspaces,role:x.role})).filter(Boolean);
+$("workspaceSelect").innerHTML=workspaces.map(w=>`<option value="${w.id}">${esc(w.name)} · ${esc(w.workspace_type)}</option>`).join("")||'<option value="">Nessun workspace</option>';
+if(ws&&!workspaces.some(w=>w.id===ws.id))ws=null;
+if(!ws&&workspaces.length)await chooseWorkspace(workspaces[0].id);
 }
-$("saveEventBtn").onclick=async()=>{if(!await requireStartup())return;const title=$("eventTitle").value.trim(),date=$("eventDate").value;if(!title||!date)return msg("Titolo e data sono obbligatori.","err");const {error}=await db.from("historical_events").insert({startup_id:currentStartup.id,event_type:$("eventType").value,title,occurred_on:date,description:$("eventDescription").value,declared_driver:$("eventDriver").value,evidence_status:$("eventEvidence").value,created_by:user.id});if(error)return msg(error.message,"err");$("eventTitle").value=$("eventDescription").value=$("eventDriver").value="";await loadEvents();msg("Evento aggiunto alla timeline.","ok");};
-async function loadMetrics(){if(!await requireStartup())return;const [m,ms]=await Promise.all([db.from("startup_metrics").select("*").eq("startup_id",currentStartup.id).order("recorded_at",{ascending:false}),db.from("milestones").select("*").eq("startup_id",currentStartup.id).order("target_date")]);if(m.error||ms.error)return msg((m.error||ms.error).message,"err");$("metricList").innerHTML=(m.data||[]).map(x=>`<div class="item"><b>${esc(x.metric_label)}</b>: ${esc(x.numeric_value)} ${esc(x.unit||"")}<div class="small muted">${esc(x.recorded_at.slice(0,10))} · ${esc(x.source_type)}</div></div>`).join("")||"Nessun KPI."; $("milestoneList").innerHTML=(ms.data||[]).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="small muted">${esc(x.target_date||"Data non definita")} · ${esc(x.status)}</div></div>`).join("")||"Nessuna milestone.";}
-$("saveMetricBtn").onclick=async()=>{if(!await requireStartup())return;const v=$("metricValue").value;if(v==="")return msg("Inserisci un valore numerico.","err");const key=$("metricKey").value;const {error}=await db.from("startup_metrics").insert({startup_id:currentStartup.id,metric_key:key,metric_label:key.replaceAll("_"," "),numeric_value:Number(v),unit:$("metricUnit").value,period_end:$("metricPeriod").value||null,created_by:user.id,source_type:"declared"});if(error)return msg(error.message,"err");await loadMetrics();msg("KPI salvato come dato dichiarato dalla startup.","ok");};
-$("saveMilestoneBtn").onclick=async()=>{if(!await requireStartup())return;const title=$("milestoneTitle").value.trim();if(!title)return msg("Inserisci il titolo milestone.","err");const {error}=await db.from("milestones").insert({startup_id:currentStartup.id,title,target_date:$("milestoneDate").value||null,created_by:user.id});if(error)return msg(error.message,"err");$("milestoneTitle").value="";await loadMetrics();msg("Milestone aggiunta.","ok");};
-async function loadDocs(){if(!await requireStartup())return;const {data,error}=await db.from("documents").select("*").eq("startup_id",currentStartup.id).order("uploaded_at",{ascending:false});if(error)return msg(error.message,"err");$("docList").innerHTML=(data||[]).map(d=>`<div class="item"><b>${esc(d.file_name)}</b><div class="small muted">${esc(d.document_type)} · ${Math.round((d.file_size_bytes||0)/1024)} KB</div><button class="secondary" onclick="downloadDoc('${d.id}')">Scarica</button></div>`).join("")||"Nessun documento caricato.";}
-$("uploadBtn").onclick=async()=>{if(!await requireStartup())return;const f=$("docFile").files[0];if(!f)return msg("Seleziona un file.","err");if(f.size>25*1024*1024)return msg("Il file supera 25 MB.","err");const path=`${currentWorkspace.id}/${currentStartup.id}/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const up=await db.storage.from("startup-private-documents").upload(path,f,{contentType:f.type||"application/octet-stream",upsert:false});if(up.error)return msg(up.error.message,"err");const {error}=await db.from("documents").insert({workspace_id:currentWorkspace.id,startup_id:currentStartup.id,storage_path:path,file_name:f.name,mime_type:f.type,file_size_bytes:f.size,document_type:$("docType").value,uploaded_by:user.id});if(error){await db.storage.from("startup-private-documents").remove([path]);return msg(error.message,"err");}$("docFile").value="";await loadDocs();msg("Documento caricato nell'area privata.","ok");};
-window.downloadDoc=async id=>{const {data,error}=await db.from("documents").select("storage_path,file_name").eq("id",id).single();if(error)return msg(error.message,"err");const file=await db.storage.from("startup-private-documents").download(data.storage_path);if(file.error)return msg(file.error.message,"err");const url=URL.createObjectURL(file.data),a=document.createElement("a");a.href=url;a.download=data.file_name;a.click();URL.revokeObjectURL(url);};
-async function loadInvestor(){if(currentWorkspace.workspace_type!=="investor")return;const {data,error}=await db.from("investor_profiles").select("*").eq("workspace_id",currentWorkspace.id).maybeSingle();if(error)return msg(error.message,"err");if(data){$("investorName").value=data.organization_name;$("investorType").value=data.investor_type;$("investorWebsite").value=data.website||"";} }
-$("saveInvestorBtn").onclick=async()=>{if(!currentWorkspace||currentWorkspace.workspace_type!=="investor")return msg("Seleziona uno spazio di tipo Investitore.","err");const name=$("investorName").value.trim();if(!name)return msg("Inserisci il nome del fondo.","err");const old=await db.from("investor_profiles").select("id").eq("workspace_id",currentWorkspace.id).maybeSingle();const payload={workspace_id:currentWorkspace.id,organization_name:name,investor_type:$("investorType").value,website:$("investorWebsite").value.trim()||null};const q=old.data?db.from("investor_profiles").update(payload).eq("id",old.data.id):db.from("investor_profiles").insert(payload);const {error}=await q;if(error)return msg(error.message,"err");msg("Profilo investitore salvato.","ok");};
-$("saveMandateBtn").onclick=async()=>{if(!currentWorkspace||currentWorkspace.workspace_type!=="investor")return msg("Seleziona uno spazio Investitore.","err");const ip=await db.from("investor_profiles").select("id").eq("workspace_id",currentWorkspace.id).single();if(ip.error)return msg("Prima salva il profilo investitore.","err");const {error}=await db.from("investor_mandates").insert({investor_profile_id:ip.data.id,sector:$("mandateSector").value||null,stage:$("mandateStage").value||null,min_ticket:$("minTicket").value?Number($("minTicket").value):null,max_ticket:$("maxTicket").value?Number($("maxTicket").value):null});if(error)return msg(error.message,"err");msg("Mandato salvato. In questa versione è visibile solo all'organizzazione investitore.","ok");};
-$("grantBtn").onclick=async()=>{if(!await requireStartup())return;const investor=$("grantInvestorId").value.trim();if(!investor)return msg("Inserisci l'ID dello spazio investitore.","err");const {error}=await db.from("access_grants").insert({startup_id:currentStartup.id,investor_workspace_id:investor,granted_by:user.id,scope:$("grantScope").value});if(error)return msg(error.message,"err");msg("Autorizzazione registrata.","ok");};
-db.auth.onAuthStateChange(()=>setTimeout(authRefresh,0));
-authRefresh();
+
+async function chooseWorkspace(id){
+ws=workspaces.find(w=>w.id===id)||null;
+$("workspaceSelect").value=id;
+if(ws){
+$("homeStatus").textContent="Workspace attivo: "+ws.name;
+await loadStartup();await loadInvestor();
+}
+}
+$("workspaceSelect").onchange=e=>chooseWorkspace(e.target.value);
+
+$("createWorkspace").onclick=async()=>{
+if(!$("workspaceName").value.trim())return notice("Inserisci il nome dell'organizzazione.","err");
+let {data,error}=await db.from("workspaces").insert({name:$("workspaceName").value.trim(),workspace_type:$("workspaceType").value,created_by:user.id}).select().single();
+if(error)return notice(error.message,"err");
+ws=data;$("workspaceName").value="";
+await loadWorkspaces();await chooseWorkspace(data.id);
+notice("Workspace creato.","ok");
+};
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+$("tab-"+b.dataset.tab).classList.remove("hidden");
+refreshTab(b.dataset.tab);
+});
+
+async function loadStartup(){
+if(!ws)return;
+startup=null;
+if(ws.workspace_type==="startup"){
+let {data,error}=await db.from("startups").select("*").eq("workspace_id",ws.id).maybeSingle();
+if(error)return notice(error.message,"err");
+startup=data;
+}
+$("startupInfo").innerHTML=startup?`<b>${esc(startup.display_name)}</b><p>${esc(startup.sector||"Settore non indicato")} · ${esc(startup.stage||"")}</p><p>${esc(startup.description||"")}</p>`:"Nessun profilo startup in questo workspace.";
+if(startup){
+$("sName").value=startup.display_name||"";
+$("sLegal").value=startup.legal_name||"";
+$("sWeb").value=startup.website||"";
+$("sSector").value=startup.sector||"";
+$("sStage").value=startup.stage||"idea";
+$("sDesc").value=startup.description||"";
+}
+}
+
+$("saveStartup").onclick=async()=>{
+if(!needWs())return;
+if(ws.workspace_type!=="startup")return notice("Seleziona un workspace di tipo Startup.","err");
+let name=$("sName").value.trim();
+if(!name)return notice("Inserisci il nome startup.","err");
+let p={workspace_id:ws.id,display_name:name,legal_name:$("sLegal").value||null,website:$("sWeb").value||null,sector:$("sSector").value||null,stage:$("sStage").value,description:$("sDesc").value||null};
+let q=startup?db.from("startups").update(p).eq("id",startup.id):db.from("startups").insert(p);
+let {error}=await q;
+if(error)return notice(error.message,"err");
+await loadStartup();notice("Startup Passport salvato.","ok");
+};
+
+async function refreshTab(t){
+if(t==="personal")return loadPositions();
+if(!needWs())return;
+if(t==="history")loadEvents();
+if(t==="metrics")loadMetrics();
+if(t==="docs")loadDocs();
+if(t==="crowdfunding")loadCampaigns();
+}
+
+$("saveEvent").onclick=async()=>{
+if(!needStartup())return;
+let title=$("evTitle").value.trim(),date=$("evDate").value;
+if(!title||!date)return notice("Titolo e data obbligatori.","err");
+let {error}=await db.from("historical_events").insert({
+startup_id:startup.id,event_type:$("evType").value,title,occurred_on:date,
+description:$("evDesc").value,declared_driver:$("evDriver").value,
+evidence_status:"declared",created_by:user.id
+});
+if(error)return notice(error.message,"err");
+$("evTitle").value=$("evDesc").value=$("evDriver").value="";
+await loadEvents();notice("Evento aggiunto.","ok");
+};
+
+async function loadEvents(){
+if(!needStartup())return;
+let {data,error}=await db.from("historical_events").select("*").eq("startup_id",startup.id).order("occurred_on",{ascending:false});
+if(error)return notice(error.message,"err");
+$("eventList").innerHTML=(data||[]).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="small muted">${esc(x.occurred_on)} · ${esc(x.event_type)} · ${esc(x.evidence_status)}</div><p>${esc(x.description||"")}</p></div>`).join("")||"Nessun evento.";
+}
+
+$("saveMetric").onclick=async()=>{
+if(!needStartup())return;
+let v=$("mValue").value;
+if(v==="")return notice("Inserisci il valore KPI.","err");
+let k=$("mKey").value;
+let {error}=await db.from("startup_metrics").insert({
+startup_id:startup.id,metric_key:k,metric_label:k.replaceAll("_"," "),
+numeric_value:Number(v),unit:$("mUnit").value,period_end:$("mDate").value||null,
+created_by:user.id,source_type:"declared"
+});
+if(error)return notice(error.message,"err");
+await loadMetrics();notice("KPI salvato.","ok");
+};
+
+$("saveMilestone").onclick=async()=>{
+if(!needStartup())return;
+let title=$("msTitle").value.trim();
+if(!title)return notice("Inserisci il titolo.","err");
+let {error}=await db.from("milestones").insert({startup_id:startup.id,title,target_date:$("msDate").value||null,created_by:user.id});
+if(error)return notice(error.message,"err");
+$("msTitle").value="";await loadMetrics();notice("Milestone salvata.","ok");
+};
+
+async function loadMetrics(){
+if(!needStartup())return;
+let [a,b]=await Promise.all([
+db.from("startup_metrics").select("*").eq("startup_id",startup.id).order("recorded_at",{ascending:false}),
+db.from("milestones").select("*").eq("startup_id",startup.id).order("target_date")
+]);
+if(a.error||b.error)return notice((a.error||b.error).message,"err");
+$("metricList").innerHTML=(a.data||[]).map(x=>`<div class="item"><b>${esc(x.metric_label)}</b>: ${esc(x.numeric_value)} ${esc(x.unit||"")} <small>${esc(x.recorded_at||"")}</small></div>`).join("")||"Nessun KPI";
+$("milestoneList").innerHTML=(b.data||[]).map(x=>`<div class="item"><b>${esc(x.title)}</b> · ${esc(x.target_date||"")}</div>`).join("")||"Nessuna milestone";
+}
+
+$("uploadDoc").onclick=async()=>{
+if(!needStartup())return;
+let f=$("docFile").files[0];
+if(!f)return notice("Seleziona un file.","err");
+if(f.size>25*1024*1024)return notice("File oltre 25 MB.","err");
+let path=`${ws.id}/${startup.id}/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+let up=await db.storage.from("startup-private-documents").upload(path,f,{contentType:f.type||"application/octet-stream"});
+if(up.error)return notice(up.error.message,"err");
+let {error}=await db.from("documents").insert({
+workspace_id:ws.id,startup_id:startup.id,storage_path:path,file_name:f.name,
+mime_type:f.type,file_size_bytes:f.size,document_type:$("docType").value,uploaded_by:user.id
+});
+if(error){
+await db.storage.from("startup-private-documents").remove([path]);
+return notice(error.message,"err");
+}
+$("docFile").value="";await loadDocs();notice("Documento caricato.","ok");
+};
+
+async function loadDocs(){
+if(!needStartup())return;
+let {data,error}=await db.from("documents").select("*").eq("startup_id",startup.id).order("uploaded_at",{ascending:false});
+if(error)return notice(error.message,"err");
+$("docList").innerHTML=(data||[]).map(d=>`<div class="item"><b>${esc(d.file_name)}</b> · ${esc(d.document_type)} <button class="secondary" onclick="downloadDoc('${d.id}')">Scarica</button></div>`).join("")||"Nessun documento";
+}
+
+window.downloadDoc=async id=>{
+let {data,error}=await db.from("documents").select("storage_path,file_name").eq("id",id).single();
+if(error)return notice(error.message,"err");
+let f=await db.storage.from("startup-private-documents").download(data.storage_path);
+if(f.error)return notice(f.error.message,"err");
+let u=URL.createObjectURL(f.data),a=document.createElement("a");
+a.href=u;a.download=data.file_name;a.click();URL.revokeObjectURL(u);
+};
+
+async function loadInvestor(){
+if(!ws||ws.workspace_type!=="investor")return;
+let {data,error}=await db.from("investor_profiles").select("*").eq("workspace_id",ws.id).maybeSingle();
+if(error)return notice(error.message,"err");
+if(data){
+$("iName").value=data.organization_name||"";
+$("iType").value=data.investor_type||"fund";
+$("iWeb").value=data.website||"";
+}
+}
+
+$("saveInvestor").onclick=async()=>{
+if(!needWs())return;
+if(ws.workspace_type!=="investor")return notice("Seleziona un workspace Investitore.","err");
+let name=$("iName").value.trim();
+if(!name)return notice("Inserisci il nome del fondo.","err");
+let old=await db.from("investor_profiles").select("id").eq("workspace_id",ws.id).maybeSingle();
+let p={workspace_id:ws.id,organization_name:name,investor_type:$("iType").value,website:$("iWeb").value||null};
+let q=old.data?db.from("investor_profiles").update(p).eq("id",old.data.id):db.from("investor_profiles").insert(p);
+let {error}=await q;
+if(error)return notice(error.message,"err");
+notice("Profilo investitore salvato.","ok");
+};
+
+$("saveMandate").onclick=async()=>{
+if(!needWs())return;
+if(ws.workspace_type!=="investor")return notice("Seleziona un workspace Investitore.","err");
+let ip=await db.from("investor_profiles").select("id").eq("workspace_id",ws.id).single();
+if(ip.error)return notice("Salva prima il profilo investitore.","err");
+let {error}=await db.from("investor_mandates").insert({
+investor_profile_id:ip.data.id,sector:$("iSector").value||null,
+stage:$("iStage").value||null,
+min_ticket:$("iMin").value?Number($("iMin").value):null,
+max_ticket:$("iMax").value?Number($("iMax").value):null
+});
+if(error)return notice(error.message,"err");
+notice("Mandato salvato.","ok");
+};
+
+$("saveCampaign").onclick=async()=>{
+if(!user)return;
+let title=$("cfTitle").value.trim(),url=$("cfUrl").value.trim();
+if(!title||!url)return notice("Nome e URL campagna obbligatori.","err");
+try{new URL(url)}catch(e){return notice("URL non valido.","err");}
+let docs={
+kiis:$("cfKiis").checked,pitch_deck:$("cfPitch").checked,
+business_plan:$("cfPlan").checked,financials:$("cfFinancial").checked,
+cap_table:$("cfCap").checked,kpis:$("cfKpi").checked
+};
+let coverage=Math.round(Object.values(docs).filter(Boolean).length/6*100);
+let p={
+owner_user_id:user.id,platform_name:$("cfPlatform").value,campaign_url:url,
+campaign_title:title,company_name:$("cfCompany").value||null,
+company_website:$("cfWebsite").value||null,sector:$("cfSector").value||null,
+stage:$("cfStage").value,campaign_status:$("cfStatus").value,
+funding_target:$("cfTarget").value?Number($("cfTarget").value):null,
+funding_raised:$("cfRaised").value?Number($("cfRaised").value):null,
+pre_money_valuation:$("cfValuation").value?Number($("cfValuation").value):null,
+minimum_ticket:$("cfTicket").value?Number($("cfTicket").value):null,
+kiis_available:docs.kiis,document_coverage_score:coverage,
+extracted_facts:docs,analysis_json:{notes:$("cfNotes").value,assessment:"Da verificare"},
+source_checked_at:new Date().toISOString(),visibility:"private"
+};
+let {error}=await db.from("crowdfunding_campaigns").insert(p);
+if(error)return notice(error.message,"err");
+await loadCampaigns();
+notice("Campagna salvata. Completezza documentale "+coverage+"%.","ok");
+};
+
+async function loadCampaigns(){
+let {data,error}=await db.from("crowdfunding_campaigns").select("*").eq("owner_user_id",user.id).order("created_at",{ascending:false});
+if(error)return notice(error.message,"err");
+$("campaignList").innerHTML=(data||[]).map(c=>`
+<div class="item">
+<b>${esc(c.campaign_title)}</b> <span class="tag">${esc(c.platform_name)}</span>
+<p>${esc(c.sector||"Settore non indicato")} · ${esc(c.campaign_status)} · Completezza documenti: ${Number(c.document_coverage_score)}%</p>
+<p>Obiettivo: ${c.funding_target==null?"n.d.":euro(c.funding_target)} · Raccolto: ${c.funding_raised==null?"n.d.":euro(c.funding_raised)}</p>
+<a href="${esc(c.campaign_url)}" target="_blank" rel="noopener">Apri campagna</a>
+<p>${esc(c.analysis_json?.notes||"")}</p>
+<button class="danger" onclick="deleteCampaign('${c.id}')">Elimina</button>
+</div>`).join("")||"Nessuna campagna inserita.";
+}
+
+window.deleteCampaign=async id=>{
+if(!confirm("Eliminare la campagna?"))return;
+let {error}=await db.from("crowdfunding_campaigns").delete().eq("id",id);
+if(error)return notice(error.message,"err");
+loadCampaigns();
+};
+
+$("savePosition").onclick=async()=>{
+let name=$("pName").value.trim(),amount=$("pAmount").value;
+if(!name||amount==="")return notice("Inserisci nome e importo.","err");
+let {error}=await db.from("personal_portfolio_positions").insert({
+owner_user_id:user.id,asset_name:name,investment_channel:$("pChannel").value,
+invested_amount:Number(amount),
+current_estimated_value:$("pValue").value===""?null:Number($("pValue").value),
+investment_date:$("pDate").value||null,position_status:$("pStatus").value,
+private_notes:$("pNotes").value||null
+});
+if(error)return notice(error.message,"err");
+["pName","pAmount","pValue","pDate","pNotes"].forEach(id=>$(id).value="");
+await loadPositions();notice("Posizione aggiunta al portafoglio privato.","ok");
+};
+
+async function loadPositions(){
+let {data,error}=await db.from("personal_portfolio_positions").select("*").eq("owner_user_id",user.id).order("created_at",{ascending:false});
+if(error)return notice(error.message,"err");
+positions=data||[];
+let live=positions.filter(p=>!["watchlist","planned"].includes(p.position_status));
+let invested=live.reduce((s,p)=>s+Number(p.invested_amount||0),0);
+let current=live.reduce((s,p)=>s+Number(p.current_estimated_value??p.invested_amount??0),0);
+$("pInvested").textContent=euro(invested);
+$("pCurrent").textContent=euro(current);
+$("pDiff").textContent=euro(current-invested);
+$("positionList").innerHTML=positions.map(p=>`
+<div class="item">
+<b>${esc(p.asset_name)}</b> <span class="tag">${esc(p.investment_channel)}</span>
+<p>${esc(p.position_status)} · Investito ${euro(p.invested_amount)} · Valore stimato ${p.current_estimated_value==null?"n.d.":euro(p.current_estimated_value)}</p>
+<p>${esc(p.private_notes||"")}</p>
+<button class="danger" onclick="deletePosition('${p.id}')">Elimina</button>
+</div>`).join("")||"Portafoglio vuoto.";
+runScenario();
+}
+
+window.deletePosition=async id=>{
+if(!confirm("Eliminare questa posizione?"))return;
+let {error}=await db.from("personal_portfolio_positions").delete().eq("id",id);
+if(error)return notice(error.message,"err");
+loadPositions();
+};
+
+function runScenario(){
+let base=positions.filter(p=>!["watchlist","planned"].includes(p.position_status)).reduce((s,p)=>s+Number(p.invested_amount||0),0);
+let vals=[
+["Prudente",Math.max(0,Number($("pLow").value))*base],
+["Centrale",Math.max(0,Number($("pMid").value))*base],
+["Positivo",Math.max(0,Number($("pHigh").value))*base]
+];
+$("scenarioResults").innerHTML='<div class="grid">'+vals.map(v=>`<div class="item">${v[0]}<h3>${euro(v[1])}</h3></div>`).join("")+'</div><p class="small muted">Scenari puramente matematici, non previsioni né raccomandazioni di investimento.</p>';
+}
+
+$("runScenario").onclick=runScenario;
+["pLow","pMid","pHigh"].forEach(id=>$(id).addEventListener("input",runScenario));
+
+db.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));
+refreshAuth();
 </script>
-</body></html>
+</body>
+</html>
